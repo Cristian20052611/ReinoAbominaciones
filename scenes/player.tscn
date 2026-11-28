@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dgdj02jlcsxuh" path="res://scripts/arma_espada.gd" id="2_g2els"]
 [ext_resource type="Texture2D" uid="uid://6u4cwi3jgsnl" path="res://icon.svg" id="2_i3pqv"]
+[ext_resource type="Script" uid="uid://7g0g2jhu8i25" path="res://scripts/arma_magia.gd" id="3_qhqgy"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sbqex"]
 radius = 20.0
@@ -19,3 +20,6 @@ shape = SubResource("CircleShape2D_sbqex")
 
 [node name="Espada" type="Node2D" parent="." unique_id=1342452978]
 script = ExtResource("2_g2els")
+
+[node name="Magia" type="Node2D" parent="." unique_id=359715047]
+script = ExtResource("3_qhqgy")
