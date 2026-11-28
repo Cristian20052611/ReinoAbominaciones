@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c6mxn33qke2nf" path="res://scripts/player.gd" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://clbaj5vikh7i8" path="res://scenes/enemigo.tscn" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://bhklrraqe2qm6" path="res://scenes/hud.tscn" id="5_tbgi4"]
+[ext_resource type="Script" uid="uid://c4p73ur3ki84x" path="res://scripts/generador_oleadas.gd" id="5_tefeu"]
 
 [node name="Main" type="Node2D" unique_id=1528060973]
 
@@ -14,7 +15,8 @@ script = ExtResource("2_0wfyh")
 [node name="Player" parent="." unique_id=783998027 instance=ExtResource("1_o5qli")]
 script = ExtResource("3_sugp2")
 
-[node name="Enemigo" parent="." unique_id=1214835093 instance=ExtResource("4_jyhfs")]
-position = Vector2(300, 0)
-
 [node name="HUD" parent="." unique_id=85888841 instance=ExtResource("5_tbgi4")]
+
+[node name="Oleadas" type="Node2D" parent="." unique_id=968252131]
+script = ExtResource("5_tefeu")
+escena_enemigo = ExtResource("4_jyhfs")
