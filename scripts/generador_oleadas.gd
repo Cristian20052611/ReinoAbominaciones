@@ -13,11 +13,11 @@ func _process(delta: float) -> void:
 	_reloj += delta
 
 	var minutos := tiempo / 60.0
-	var intervalo := maxf(0.3, 1.5 - minutos * 0.2)
+	var intervalo := maxf(0.35, 0.8 - minutos * 0.03)
 
 	if _reloj >= intervalo:
 		_reloj = 0.0
-		var cantidad := 1 + int(minutos)
+		var cantidad := 1 + int(minutos / 2.0)
 		for i in cantidad:
 			_generar(minutos)
 

@@ -3,7 +3,7 @@ extends CharacterBody2D
 @export var velocidad: float = 80.0
 @export var vida: float = 20.0
 @export var danio: int = 5
-@export var valor_xp: int = 1
+@export var valor_xp: int = 3
 
 var objetivo: Node2D = null
 var _color_base: Color

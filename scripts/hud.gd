@@ -6,6 +6,7 @@ const MEJORAS := [
 	{"id": "velocidad", "nombre": "Botas veloces", "desc": "+10% de velocidad"},
 	{"id": "vida", "nombre": "Corazón fuerte", "desc": "+20 de vida máxima"},
 	{"id": "alcance", "nombre": "Mayor alcance", "desc": "+15% de alcance"},
+	{"id": "iman", "nombre": "Imán de gemas", "desc": "+40% de rango de recolección"},
 ]
 
 var jugador: Node2D

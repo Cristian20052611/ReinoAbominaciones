@@ -8,7 +8,7 @@ signal murio
 @export var velocidad: float = 200.0
 @export var vida_max: int = 100
 @export var tiempo_invulnerable: float = 0.5
-@export var rango_recoleccion: float = 90.0
+@export var rango_recoleccion: float = 160.0
 
 var vida: int
 var invulnerable: bool = false
@@ -76,6 +76,8 @@ func aplicar_mejora(id: String) -> void:
 			for a in get_children():
 				if a is ArmaBase:
 					a.alcance *= 1.15
+		"iman":
+			rango_recoleccion *= 1.4			
 
 
 func recibir_danio(cantidad: int) -> void:
