@@ -9,6 +9,7 @@ signal murio
 
 var vida: int
 var invulnerable: bool = false
+var ultima_direccion: Vector2 = Vector2.RIGHT
 
 
 func _ready() -> void:
@@ -22,6 +23,9 @@ func _physics_process(_delta: float) -> void:
 	if direccion == Vector2.ZERO:
 		direccion = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 
+	if direccion != Vector2.ZERO:
+		ultima_direccion = direccion.normalized()
+
 	velocity = direccion * velocidad
 	move_and_slide()
 
@@ -34,7 +38,6 @@ func recibir_danio(cantidad: int) -> void:
 		return
 
 	vida = maxi(vida - cantidad, 0)
-	print("Vida: ", vida)  # temporal, para ver el daño en Salida
 	vida_cambiada.emit(vida, vida_max)
 
 	if vida == 0:

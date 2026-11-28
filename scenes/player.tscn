@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ctxm06iu34kik"]
 
+[ext_resource type="Script" uid="uid://dgdj02jlcsxuh" path="res://scripts/arma_espada.gd" id="2_g2els"]
 [ext_resource type="Texture2D" uid="uid://6u4cwi3jgsnl" path="res://icon.svg" id="2_i3pqv"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sbqex"]
@@ -15,3 +16,6 @@ texture = ExtResource("2_i3pqv")
 shape = SubResource("CircleShape2D_sbqex")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=181188135]
+
+[node name="Espada" type="Node2D" parent="." unique_id=1342452978]
+script = ExtResource("2_g2els")
