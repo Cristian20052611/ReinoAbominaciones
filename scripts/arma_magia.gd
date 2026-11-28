@@ -14,7 +14,7 @@ func atacar() -> void:
 	var objetivos := _objetivos_ordenados()
 	for i in cantidad:
 		var p := ProyectilMagico.new()
-		p.danio = danio
+		p.danio = danio_final()
 		p.velocidad = velocidad_proyectil
 		p.objetivo = objetivos[i % objetivos.size()]
 		get_tree().current_scene.add_child(p)

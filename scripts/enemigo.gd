@@ -3,6 +3,7 @@ extends CharacterBody2D
 @export var velocidad: float = 80.0
 @export var vida: float = 20.0
 @export var danio: int = 5
+@export var valor_xp: int = 1
 
 var objetivo: Node2D = null
 var _color_base: Color
@@ -30,9 +31,16 @@ func _physics_process(_delta: float) -> void:
 func recibir_danio(cantidad: float) -> void:
 	vida -= cantidad
 	if vida <= 0.0:
+		_soltar_gema()
 		queue_free()
 		return
-	# Destello blanco que vuelve al color normal
 	$Sprite2D.modulate = Color(3, 3, 3)
 	var tween := create_tween()
 	tween.tween_property($Sprite2D, "modulate", _color_base, 0.15)
+
+
+func _soltar_gema() -> void:
+	var g := Gema.new()
+	g.valor = valor_xp
+	get_tree().current_scene.add_child(g)
+	g.global_position = global_position

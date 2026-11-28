@@ -55,3 +55,10 @@ func direccion_jugador() -> Vector2:
 	if "ultima_direccion" in jugador:
 		return jugador.ultima_direccion
 	return Vector2.RIGHT
+	
+	
+func danio_final() -> float:
+	var jugador := get_parent()
+	if "bonus_danio" in jugador:
+		return danio * (1.0 + jugador.bonus_danio)
+	return danio	

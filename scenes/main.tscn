@@ -15,8 +15,8 @@ script = ExtResource("2_0wfyh")
 [node name="Player" parent="." unique_id=783998027 instance=ExtResource("1_o5qli")]
 script = ExtResource("3_sugp2")
 
-[node name="HUD" parent="." unique_id=85888841 instance=ExtResource("5_tbgi4")]
-
 [node name="Oleadas" type="Node2D" parent="." unique_id=968252131]
 script = ExtResource("5_tefeu")
 escena_enemigo = ExtResource("4_jyhfs")
+
+[node name="HUD" parent="." unique_id=85888841 instance=ExtResource("5_tbgi4")]

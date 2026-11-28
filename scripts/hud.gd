@@ -1,23 +1,42 @@
 extends CanvasLayer
 
+const MEJORAS := [
+	{"id": "danio", "nombre": "Más daño", "desc": "+20% de daño"},
+	{"id": "cadencia", "nombre": "Ataque rápido", "desc": "Atacas 12% más seguido"},
+	{"id": "velocidad", "nombre": "Botas veloces", "desc": "+10% de velocidad"},
+	{"id": "vida", "nombre": "Corazón fuerte", "desc": "+20 de vida máxima"},
+	{"id": "alcance", "nombre": "Mayor alcance", "desc": "+15% de alcance"},
+]
+
+var jugador: Node2D
 var barra: ProgressBar
 var texto: Label
+var barra_xp: ProgressBar
+var texto_nivel: Label
 var panel_derrota: ColorRect
+var panel_mejoras: ColorRect
+var caja_botones: HBoxContainer
+var pendientes: int = 0
 
 
 func _ready() -> void:
-	# Siempre activo: así el botón funciona aunque el juego esté en pausa
+	# Siempre activo: así los botones funcionan aunque el juego esté en pausa
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_crear_barra_vida()
+	_crear_barra_xp()
+	_crear_menu_mejoras()
 	_crear_pantalla_derrota()
 
-	var jugador = get_tree().get_first_node_in_group("jugador")
+	jugador = get_tree().get_first_node_in_group("jugador")
 	if jugador == null:
 		push_warning("HUD: no se encontró al jugador")
 		return
 	jugador.vida_cambiada.connect(_on_vida_cambiada)
+	jugador.xp_cambiada.connect(_on_xp_cambiada)
+	jugador.subio_nivel.connect(_on_subio_nivel)
 	jugador.murio.connect(_on_murio)
 	_on_vida_cambiada(jugador.vida, jugador.vida_max)
+	_on_xp_cambiada(jugador.xp, jugador.xp_necesaria, jugador.nivel)
 
 
 func _caja(color: Color) -> StyleBoxFlat:
@@ -42,6 +61,46 @@ func _crear_barra_vida() -> void:
 	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(texto)
+
+
+func _crear_barra_xp() -> void:
+	barra_xp = ProgressBar.new()
+	barra_xp.position = Vector2(20, 54)
+	barra_xp.size = Vector2(300, 14)
+	barra_xp.show_percentage = false
+	barra_xp.add_theme_stylebox_override("fill", _caja(Color(0.25, 0.55, 1.0)))
+	barra_xp.add_theme_stylebox_override("background", _caja(Color(0.15, 0.15, 0.15, 0.8)))
+	add_child(barra_xp)
+
+	texto_nivel = Label.new()
+	texto_nivel.position = Vector2(20, 72)
+	add_child(texto_nivel)
+
+
+func _crear_menu_mejoras() -> void:
+	panel_mejoras = ColorRect.new()
+	panel_mejoras.color = Color(0, 0, 0, 0.75)
+	panel_mejoras.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel_mejoras.visible = false
+	add_child(panel_mejoras)
+
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel_mejoras.add_child(centro)
+
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 24)
+	centro.add_child(caja)
+
+	var titulo := Label.new()
+	titulo.text = "¡Subiste de nivel! Elige una mejora"
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.add_theme_font_size_override("font_size", 36)
+	caja.add_child(titulo)
+
+	caja_botones = HBoxContainer.new()
+	caja_botones.add_theme_constant_override("separation", 20)
+	caja.add_child(caja_botones)
 
 
 func _crear_pantalla_derrota() -> void:
@@ -72,13 +131,55 @@ func _crear_pantalla_derrota() -> void:
 	caja.add_child(boton)
 
 
+func _mostrar_menu() -> void:
+	for b in caja_botones.get_children():
+		b.queue_free()
+
+	var opciones := MEJORAS.duplicate()
+	opciones.shuffle()
+	for m in opciones.slice(0, 3):
+		var boton := Button.new()
+		boton.text = "%s\n\n%s" % [m["nombre"], m["desc"]]
+		boton.custom_minimum_size = Vector2(240, 130)
+		boton.pressed.connect(_elegir.bind(m["id"]))
+		caja_botones.add_child(boton)
+
+	panel_mejoras.visible = true
+	get_tree().paused = true
+
+
+func _elegir(id: String) -> void:
+	jugador.aplicar_mejora(id)
+	pendientes -= 1
+	if pendientes > 0:
+		_mostrar_menu()
+	else:
+		panel_mejoras.visible = false
+		get_tree().paused = false
+
+
 func _on_vida_cambiada(actual: int, maxima: int) -> void:
 	barra.max_value = maxima
 	barra.value = actual
 	texto.text = "%d / %d" % [actual, maxima]
 
 
+func _on_xp_cambiada(actual: int, necesaria: int, nivel: int) -> void:
+	barra_xp.max_value = necesaria
+	barra_xp.value = actual
+	texto_nivel.text = "Nivel %d" % nivel
+
+
+func _on_subio_nivel(_nivel: int) -> void:
+	if jugador.vida <= 0:
+		return
+	pendientes += 1
+	if not panel_mejoras.visible:
+		_mostrar_menu()
+
+
 func _on_murio() -> void:
+	panel_mejoras.visible = false
 	panel_derrota.visible = true
 	get_tree().paused = true
 

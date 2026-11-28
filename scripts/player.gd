@@ -1,21 +1,31 @@
 extends CharacterBody2D
 
 signal vida_cambiada(vida_actual: int, vida_maxima: int)
+signal xp_cambiada(xp_actual: int, xp_necesaria: int, nivel: int)
+signal subio_nivel(nivel: int)
 signal murio
 
 @export var velocidad: float = 200.0
 @export var vida_max: int = 100
 @export var tiempo_invulnerable: float = 0.5
+@export var rango_recoleccion: float = 90.0
 
 var vida: int
 var invulnerable: bool = false
 var ultima_direccion: Vector2 = Vector2.RIGHT
 
+var nivel: int = 1
+var xp: int = 0
+var xp_necesaria: int = 10
+var bonus_danio: float = 0.0
+
 
 func _ready() -> void:
 	add_to_group("jugador")
 	vida = vida_max
+	xp_necesaria = _calcular_xp(nivel)
 	vida_cambiada.emit(vida, vida_max)
+	xp_cambiada.emit(xp, xp_necesaria, nivel)
 
 
 func _physics_process(_delta: float) -> void:
@@ -31,6 +41,41 @@ func _physics_process(_delta: float) -> void:
 
 	if direccion.x != 0.0:
 		$Sprite2D.flip_h = direccion.x < 0.0
+
+
+# Experiencia necesaria para pasar del nivel n al n+1: 10 * n^1.5
+func _calcular_xp(n: int) -> int:
+	return roundi(10.0 * pow(n, 1.5))
+
+
+func ganar_xp(cantidad: int) -> void:
+	xp += cantidad
+	while xp >= xp_necesaria:
+		xp -= xp_necesaria
+		nivel += 1
+		xp_necesaria = _calcular_xp(nivel)
+		subio_nivel.emit(nivel)
+	xp_cambiada.emit(xp, xp_necesaria, nivel)
+
+
+func aplicar_mejora(id: String) -> void:
+	match id:
+		"danio":
+			bonus_danio += 0.2
+		"cadencia":
+			for a in get_children():
+				if a is ArmaBase:
+					a.enfriamiento *= 0.88
+		"velocidad":
+			velocidad *= 1.1
+		"vida":
+			vida_max += 20
+			vida += 20
+			vida_cambiada.emit(vida, vida_max)
+		"alcance":
+			for a in get_children():
+				if a is ArmaBase:
+					a.alcance *= 1.15
 
 
 func recibir_danio(cantidad: int) -> void:

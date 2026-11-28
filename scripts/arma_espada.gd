@@ -19,7 +19,7 @@ func atacar() -> void:
 	for e in enemigos_en_alcance():
 		var hacia: Vector2 = (e.global_position - global_position).normalized()
 		if absf(_dir.angle_to(hacia)) <= mitad:
-			e.recibir_danio(danio)
+			e.recibir_danio(danio_final())
 	_brillo = 1.0
 	queue_redraw()
 
