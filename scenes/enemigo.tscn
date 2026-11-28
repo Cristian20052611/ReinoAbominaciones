@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://clbaj5vikh7i8"]
+
+[ext_resource type="Texture2D" uid="uid://6u4cwi3jgsnl" path="res://icon.svg" id="1_7kcpm"]
+[ext_resource type="Script" uid="uid://bdgg7puoshcef" path="res://scripts/enemigo.gd" id="1_hlx46"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sbqex"]
+radius = 16.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8hrwj"]
+radius = 20.0
+
+[node name="Enemigo" type="CharacterBody2D" unique_id=1214835093]
+script = ExtResource("1_hlx46")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1109932347]
+modulate = Color(1, 0, 0, 1)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("1_7kcpm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=504142222]
+shape = SubResource("CircleShape2D_sbqex")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=82793329]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=518783377]
+shape = SubResource("CircleShape2D_8hrwj")
