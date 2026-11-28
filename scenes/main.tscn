@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bdlcyd7mmxflm" path="res://scripts/fondo.gd" id="2_0wfyh"]
 [ext_resource type="Script" uid="uid://c6mxn33qke2nf" path="res://scripts/player.gd" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://clbaj5vikh7i8" path="res://scenes/enemigo.tscn" id="4_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://bhklrraqe2qm6" path="res://scenes/hud.tscn" id="5_tbgi4"]
 
 [node name="Main" type="Node2D" unique_id=1528060973]
 
@@ -15,3 +16,5 @@ script = ExtResource("3_sugp2")
 
 [node name="Enemigo" parent="." unique_id=1214835093 instance=ExtResource("4_jyhfs")]
 position = Vector2(300, 0)
+
+[node name="HUD" parent="." unique_id=85888841 instance=ExtResource("5_tbgi4")]
