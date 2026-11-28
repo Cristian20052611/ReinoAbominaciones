@@ -23,17 +23,38 @@ func atacar() -> void:
 	pass
 
 
+# Multiplicador de alcance y área del jugador (1.0 = sin mejoras)
+func escala_area() -> float:
+	var jugador := get_parent()
+	if "mult_alcance" in jugador:
+		return jugador.mult_alcance
+	return 1.0
+
+
+# Alcance real del arma: el base multiplicado por las mejoras
+func alcance_final() -> float:
+	return alcance * escala_area()
+
+
+func danio_final() -> float:
+	var jugador := get_parent()
+	if "bonus_danio" in jugador:
+		return danio * (1.0 + jugador.bonus_danio)
+	return danio
+
+
 func enemigos_en_alcance() -> Array:
 	var lista: Array = []
+	var radio := alcance_final()
 	for e in get_tree().get_nodes_in_group("enemigos"):
-		if global_position.distance_to(e.global_position) <= alcance:
+		if global_position.distance_to(e.global_position) <= radio:
 			lista.append(e)
 	return lista
 
 
 func enemigo_mas_cercano() -> Node2D:
 	var cercano: Node2D = null
-	var mejor := alcance
+	var mejor := alcance_final()
 	for e in get_tree().get_nodes_in_group("enemigos"):
 		var d := global_position.distance_to(e.global_position)
 		if d <= mejor:
@@ -55,10 +76,3 @@ func direccion_jugador() -> Vector2:
 	if "ultima_direccion" in jugador:
 		return jugador.ultima_direccion
 	return Vector2.RIGHT
-	
-	
-func danio_final() -> float:
-	var jugador := get_parent()
-	if "bonus_danio" in jugador:
-		return danio * (1.0 + jugador.bonus_danio)
-	return danio	

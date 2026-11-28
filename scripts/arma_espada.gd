@@ -4,17 +4,19 @@ extends ArmaBase
 
 var _brillo: float = 0.0
 var _dir: Vector2 = Vector2.RIGHT
+var _radio_dibujo: float = 90.0
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
 	if _brillo > 0.0:
-		_brillo = maxf(_brillo - delta * 5.0, 0.0)
+		_brillo = maxf(_brillo - delta * 4.0, 0.0)
 		queue_redraw()
 
 
 func atacar() -> void:
 	_dir = direccion_objetivo()
+	_radio_dibujo = alcance_final()
 	var mitad := deg_to_rad(angulo_arco) / 2.0
 	for e in enemigos_en_alcance():
 		var hacia: Vector2 = (e.global_position - global_position).normalized()
@@ -29,4 +31,10 @@ func _draw() -> void:
 		return
 	var mitad := deg_to_rad(angulo_arco) / 2.0
 	var centro := _dir.angle()
-	draw_arc(Vector2.ZERO, alcance, centro - mitad, centro + mitad, 24, Color(1, 1, 1, _brillo), 6.0)
+	# Sector relleno: se nota claramente cuando crece el alcance
+	var puntos := PackedVector2Array([Vector2.ZERO])
+	for i in 25:
+		var a := centro - mitad + (mitad * 2.0) * float(i) / 24.0
+		puntos.append(Vector2.from_angle(a) * _radio_dibujo)
+	draw_colored_polygon(puntos, Color(1, 1, 1, 0.22 * _brillo))
+	draw_arc(Vector2.ZERO, _radio_dibujo, centro - mitad, centro + mitad, 24, Color(1, 1, 1, _brillo), 4.0)

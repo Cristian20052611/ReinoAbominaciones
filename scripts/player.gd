@@ -18,6 +18,7 @@ var nivel: int = 1
 var xp: int = 0
 var xp_necesaria: int = 10
 var bonus_danio: float = 0.0
+var mult_alcance: float = 1.0
 
 
 func _ready() -> void:
@@ -73,9 +74,7 @@ func aplicar_mejora(id: String) -> void:
 			vida += 20
 			vida_cambiada.emit(vida, vida_max)
 		"alcance":
-			for a in get_children():
-				if a is ArmaBase:
-					a.alcance *= 1.15
+			mult_alcance = minf(mult_alcance + 0.25, 2.5)
 		"iman":
 			rango_recoleccion *= 1.4			
 

@@ -12,10 +12,13 @@ func _init() -> void:
 
 func atacar() -> void:
 	var objetivos := _objetivos_ordenados()
+	if objetivos.is_empty():
+		return
 	for i in cantidad:
 		var p := ProyectilMagico.new()
 		p.danio = danio_final()
 		p.velocidad = velocidad_proyectil
+		p.escala = escala_area()
 		p.objetivo = objetivos[i % objetivos.size()]
 		get_tree().current_scene.add_child(p)
 		p.global_position = global_position
