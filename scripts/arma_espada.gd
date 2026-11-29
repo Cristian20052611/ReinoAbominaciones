@@ -29,8 +29,23 @@ func atacar() -> void:
 		var hacia: Vector2 = (e.global_position - global_position).normalized()
 		if absf(_dir.angle_to(hacia)) <= mitad:
 			e.recibir_danio(danio_final())
+	if es_maestra():
+		_onda_choque()
 	_brillo = 1.0
 	queue_redraw()
+
+
+# Maestría: onda que daña a todos alrededor
+func _onda_choque() -> void:
+	var r := alcance_final() * 1.4
+	for e in get_tree().get_nodes_in_group("enemigos"):
+		if is_instance_valid(e) and global_position.distance_to(e.global_position) <= r:
+			e.recibir_danio(danio_final() * 0.5)
+	var fx := EfectoCirculo.new()
+	fx.radio_max = r
+	fx.color = Color(1.0, 0.95, 0.6)
+	get_tree().current_scene.add_child(fx)
+	fx.global_position = global_position
 
 
 func _draw() -> void:

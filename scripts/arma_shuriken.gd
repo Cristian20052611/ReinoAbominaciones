@@ -20,6 +20,7 @@ func atacar() -> void:
 		p.danio = danio_final()
 		p.velocidad = velocidad_proyectil
 		p.escala = escala_area()
+		p.perfora = es_maestra()
 		p.direccion = base.rotated(deg_to_rad(abanico) * t)
 		get_tree().current_scene.add_child(p)
 		p.global_position = global_position

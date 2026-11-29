@@ -7,6 +7,10 @@ extends CharacterBody2D
 
 var objetivo: Node2D = null
 var _color_base: Color
+var _muerto: bool = false
+var _sangrado_dps: float = 0.0
+var _sangrado_t: float = 0.0
+var _sangrado_tick: float = 0.0
 
 
 func _ready() -> void:
@@ -15,8 +19,16 @@ func _ready() -> void:
 	_color_base = $Sprite2D.modulate
 
 
-func _physics_process(_delta: float) -> void:
-	if objetivo == null:
+func _physics_process(delta: float) -> void:
+	# Sangrado: pierde vida cada medio segundo
+	if _sangrado_t > 0.0:
+		_sangrado_t -= delta
+		_sangrado_tick += delta
+		if _sangrado_tick >= 0.5:
+			_sangrado_tick = 0.0
+			recibir_danio(_sangrado_dps * 0.5)
+
+	if _muerto or not is_instance_valid(objetivo):
 		return
 
 	var direccion := (objetivo.global_position - global_position).normalized()
@@ -28,11 +40,19 @@ func _physics_process(_delta: float) -> void:
 			cuerpo.recibir_danio(danio)
 
 
+func aplicar_sangrado(dps: float, duracion: float) -> void:
+	_sangrado_dps = dps
+	_sangrado_t = duracion
+
+
 func recibir_danio(cantidad: float) -> void:
+	if _muerto:
+		return
 	if is_instance_valid(objetivo) and objetivo.has_method("al_hacer_danio"):
 		objetivo.al_hacer_danio(cantidad)
 	vida -= cantidad
 	if vida <= 0.0:
+		_muerto = true
 		_soltar_gema()
 		if is_instance_valid(objetivo) and objetivo.has_method("al_matar_enemigo"):
 			objetivo.al_matar_enemigo()

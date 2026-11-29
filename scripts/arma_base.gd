@@ -43,6 +43,8 @@ func subir_nivel() -> void:
 			mult_danio_arma *= 1.4
 			cantidad_extra += 1
 
+func es_maestra() -> bool:
+	return nivel >= MAX_NIVEL
 
 func _process(delta: float) -> void:
 	var cd := enfriamiento_final()

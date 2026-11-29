@@ -53,3 +53,12 @@ var DESCRIPCION_ARMA: Dictionary = {
 	"laser": "Rayo que atraviesa a todos los enemigos",
 	"shuriken": "Abanico de shurikens",
 }
+
+var MAESTRIA: Dictionary = {
+	"espada": "Efecto: onda de choque en área",
+	"magia": "Efecto: los orbes explotan al impactar",
+	"garras": "Efecto: los zarpazos causan sangrado",
+	"hueso": "Efecto: pasa tres veces",
+	"laser": "Efecto: el rayo rebota una vez",
+	"shuriken": "Efecto: las shurikens atraviesan enemigos",
+}

@@ -137,10 +137,13 @@ func opciones_mejora() -> Array:
 	for id in armas:
 		var a: ArmaBase = armas[id]
 		if a.nivel < ArmaBase.MAX_NIVEL:
+			var texto := "Nivel %d → %d\n%s" % [a.nivel, a.nivel + 1, ArmaBase.descripcion_nivel(a.nivel + 1)]
+			if a.nivel + 1 == ArmaBase.MAX_NIVEL:
+				texto += "\n" + Juego.MAESTRIA[id]
 			lista.append({
 				"tipo": "arma_mejora", "id": id,
 				"titulo": "Mejorar %s" % Juego.NOMBRES_ARMA[id],
-				"desc": "Nivel %d → %d\n%s" % [a.nivel, a.nivel + 1, ArmaBase.descripcion_nivel(a.nivel + 1)]})
+				"desc": texto})
 
 	# Armas nuevas (de cualquier personaje) si hay espacio
 	if armas.size() < MAX_ARMAS:

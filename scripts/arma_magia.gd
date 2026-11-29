@@ -19,6 +19,7 @@ func atacar() -> void:
 		p.danio = danio_final()
 		p.velocidad = velocidad_proyectil
 		p.escala = escala_area()
+		p.explosivo = es_maestra()
 		p.objetivo = objetivos[i % objetivos.size()]
 		get_tree().current_scene.add_child(p)
 		p.global_position = global_position

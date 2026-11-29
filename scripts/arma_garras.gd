@@ -40,7 +40,11 @@ func _golpear() -> void:
 			continue
 		var hacia: Vector2 = (e.global_position - global_position).normalized()
 		if absf(_dir.angle_to(hacia)) <= mitad:
-			e.recibir_danio(danio_final())
+			var d := danio_final()
+			e.recibir_danio(d)
+			# Maestría: sangrado
+			if es_maestra() and is_instance_valid(e) and e.has_method("aplicar_sangrado"):
+				e.aplicar_sangrado(d * 0.8, 3.0)
 	_brillo = 1.0
 	queue_redraw()
 

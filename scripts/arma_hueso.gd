@@ -17,6 +17,7 @@ func atacar() -> void:
 		p.escala = escala_area()
 		p.distancia_max = alcance_final()
 		p.dueno = get_parent()
+		p.max_tramos = 3 if es_maestra() else 2
 		p.direccion = base.rotated(deg_to_rad(40.0) * t)
 		get_tree().current_scene.add_child(p)
 		p.global_position = global_position
