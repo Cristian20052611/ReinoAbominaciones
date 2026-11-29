@@ -130,7 +130,11 @@ func _crear_pantalla_derrota() -> void:
 	boton.custom_minimum_size = Vector2(200, 50)
 	boton.pressed.connect(_on_reintentar)
 	caja.add_child(boton)
-
+	var boton2 := Button.new()
+	boton2.text = "Cambiar de personaje"
+	boton2.custom_minimum_size = Vector2(200, 50)
+	boton2.pressed.connect(_on_cambiar_personaje)
+	caja.add_child(boton2)
 
 func _mostrar_menu() -> void:
 	for b in caja_botones.get_children():
@@ -188,3 +192,7 @@ func _on_murio() -> void:
 func _on_reintentar() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+func _on_cambiar_personaje() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/seleccion.tscn")

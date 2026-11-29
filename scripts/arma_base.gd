@@ -11,9 +11,10 @@ var _tiempo: float = 0.0
 
 
 func _process(delta: float) -> void:
-	_tiempo = minf(_tiempo + delta, enfriamiento)
+	var cd := enfriamiento_final()
+	_tiempo = minf(_tiempo + delta, cd)
 	# Ataca solo cuando está lista Y hay un enemigo al alcance
-	if _tiempo >= enfriamiento and enemigo_mas_cercano() != null:
+	if _tiempo >= cd and enemigo_mas_cercano() != null:
 		_tiempo = 0.0
 		atacar()
 
@@ -21,6 +22,13 @@ func _process(delta: float) -> void:
 # Cada arma reemplaza esta función con su propio ataque
 func atacar() -> void:
 	pass
+
+
+func enfriamiento_final() -> float:
+	var jugador := get_parent()
+	if "mult_enfriamiento" in jugador:
+		return enfriamiento * jugador.mult_enfriamiento
+	return enfriamiento
 
 
 # Multiplicador de alcance y área del jugador (1.0 = sin mejoras)
@@ -31,16 +39,18 @@ func escala_area() -> float:
 	return 1.0
 
 
-# Alcance real del arma: el base multiplicado por las mejoras
 func alcance_final() -> float:
 	return alcance * escala_area()
 
 
 func danio_final() -> float:
 	var jugador := get_parent()
-	if "bonus_danio" in jugador:
-		return danio * (1.0 + jugador.bonus_danio)
-	return danio
+	var d := danio
+	if jugador.has_method("multiplicador_danio"):
+		d *= jugador.multiplicador_danio()
+	if jugador.has_method("es_critico") and jugador.es_critico():
+		d *= 2.0
+	return d
 
 
 func enemigos_en_alcance() -> Array:

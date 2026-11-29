@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dk5kgmio8jr2l"]
+
+[ext_resource type="Script" uid="uid://njjq1t2miik3" path="res://scripts/seleccion.gd" id="1_ginm4"]
+
+[node name="Seleccion" type="Control" unique_id=1062023827]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_ginm4")
