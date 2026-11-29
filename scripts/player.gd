@@ -18,6 +18,7 @@ var nivel: int = 1
 var xp: int = 0
 var xp_necesaria: int = 10
 var bonus_danio: float = 0.0
+@export var cura_al_matar: int = 0
 var mult_alcance: float = 1.0
 
 
@@ -78,6 +79,16 @@ func aplicar_mejora(id: String) -> void:
 		"iman":
 			rango_recoleccion *= 1.4			
 
+func curar(cantidad: int) -> void:
+	if vida <= 0:
+		return
+	vida = mini(vida + cantidad, vida_max)
+	vida_cambiada.emit(vida, vida_max)
+
+
+func al_matar_enemigo() -> void:
+	if cura_al_matar > 0:
+		curar(cura_al_matar)
 
 func recibir_danio(cantidad: int) -> void:
 	if invulnerable or vida <= 0:

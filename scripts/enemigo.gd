@@ -32,6 +32,8 @@ func recibir_danio(cantidad: float) -> void:
 	vida -= cantidad
 	if vida <= 0.0:
 		_soltar_gema()
+		if is_instance_valid(objetivo) and objetivo.has_method("al_matar_enemigo"):
+			objetivo.al_matar_enemigo()
 		queue_free()
 		return
 	$Sprite2D.modulate = Color(3, 3, 3)
