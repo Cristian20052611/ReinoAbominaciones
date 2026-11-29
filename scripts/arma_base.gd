@@ -1,13 +1,47 @@
 class_name ArmaBase
 extends Node2D
 
+const MAX_NIVEL := 8
+
 @export var nombre_arma: String = "Arma"
 @export var danio: float = 12.0
 @export var enfriamiento: float = 1.2
 @export var alcance: float = 90.0
 
 var nivel: int = 1
+var mult_danio_arma: float = 1.0
+var mult_cd_arma: float = 1.0
+var mult_area_arma: float = 1.0
+var cantidad_extra: int = 0
 var _tiempo: float = 0.0
+
+
+static func descripcion_nivel(n: int) -> String:
+	match n:
+		2: return "+20% de daño"
+		3: return "+1 proyectil o golpe"
+		4: return "Ataca 12% más seguido"
+		5: return "+25% de daño"
+		6: return "+1 proyectil o golpe"
+		7: return "+20% de área"
+		8: return "MAESTRÍA: +40% de daño y +1 proyectil o golpe"
+	return ""
+
+
+func subir_nivel() -> void:
+	if nivel >= MAX_NIVEL:
+		return
+	nivel += 1
+	match nivel:
+		2: mult_danio_arma *= 1.2
+		3: cantidad_extra += 1
+		4: mult_cd_arma *= 0.88
+		5: mult_danio_arma *= 1.25
+		6: cantidad_extra += 1
+		7: mult_area_arma *= 1.2
+		8:
+			mult_danio_arma *= 1.4
+			cantidad_extra += 1
 
 
 func _process(delta: float) -> void:
@@ -24,19 +58,20 @@ func atacar() -> void:
 	pass
 
 
+func _del_jugador(propiedad: String, defecto: float) -> float:
+	var j := get_parent()
+	if propiedad in j:
+		return j.get(propiedad)
+	return defecto
+
+
 func enfriamiento_final() -> float:
-	var jugador := get_parent()
-	if "mult_enfriamiento" in jugador:
-		return enfriamiento * jugador.mult_enfriamiento
-	return enfriamiento
+	return enfriamiento * mult_cd_arma * _del_jugador("mult_enfriamiento", 1.0)
 
 
-# Multiplicador de alcance y área del jugador (1.0 = sin mejoras)
+# Multiplicador de alcance y área (mejoras del jugador y del arma)
 func escala_area() -> float:
-	var jugador := get_parent()
-	if "mult_alcance" in jugador:
-		return jugador.mult_alcance
-	return 1.0
+	return _del_jugador("mult_alcance", 1.0) * mult_area_arma
 
 
 func alcance_final() -> float:
@@ -45,7 +80,7 @@ func alcance_final() -> float:
 
 func danio_final() -> float:
 	var jugador := get_parent()
-	var d := danio
+	var d := danio * mult_danio_arma
 	if jugador.has_method("multiplicador_danio"):
 		d *= jugador.multiplicador_danio()
 	if jugador.has_method("es_critico") and jugador.es_critico():

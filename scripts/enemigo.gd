@@ -29,6 +29,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func recibir_danio(cantidad: float) -> void:
+	if is_instance_valid(objetivo) and objetivo.has_method("al_hacer_danio"):
+		objetivo.al_hacer_danio(cantidad)
 	vida -= cantidad
 	if vida <= 0.0:
 		_soltar_gema()

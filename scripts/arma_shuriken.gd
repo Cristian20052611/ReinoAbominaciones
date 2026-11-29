@@ -13,8 +13,9 @@ func _init() -> void:
 
 func atacar() -> void:
 	var base := direccion_objetivo()
-	for i in cantidad:
-		var t := 0.0 if cantidad == 1 else float(i) / float(cantidad - 1) - 0.5
+	var n := cantidad + cantidad_extra
+	for i in n:
+		var t := 0.0 if n == 1 else float(i) / float(n - 1) - 0.5
 		var p := ProyectilShuriken.new()
 		p.danio = danio_final()
 		p.velocidad = velocidad_proyectil

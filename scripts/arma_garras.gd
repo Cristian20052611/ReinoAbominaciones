@@ -23,7 +23,8 @@ func _process(delta: float) -> void:
 
 func atacar() -> void:
 	_dir = direccion_objetivo()
-	for i in 2:
+	var golpes := 2 + cantidad_extra
+	for i in golpes:
 		_golpear()
 		_lado = -_lado
 		await get_tree().create_timer(0.12).timeout

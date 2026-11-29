@@ -14,7 +14,7 @@ func atacar() -> void:
 	var objetivos := _objetivos_ordenados()
 	if objetivos.is_empty():
 		return
-	for i in cantidad:
+	for i in cantidad + cantidad_extra:
 		var p := ProyectilMagico.new()
 		p.danio = danio_final()
 		p.velocidad = velocidad_proyectil
@@ -25,7 +25,7 @@ func atacar() -> void:
 		p.direccion = (p.objetivo.global_position - global_position).normalized()
 
 
-# Los más cercanos primero: con 2 proyectiles, cada uno va a un enemigo distinto
+# Los más cercanos primero: con varios proyectiles, cada uno va a un enemigo distinto
 func _objetivos_ordenados() -> Array:
 	var lista := enemigos_en_alcance()
 	lista.sort_custom(func(a, b):

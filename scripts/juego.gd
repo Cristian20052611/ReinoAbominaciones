@@ -33,3 +33,23 @@ var NOMBRES_ARMA: Dictionary = {
 	"espada": "Espada", "magia": "Magia", "garras": "Garras",
 	"hueso": "Hueso boomerang", "laser": "Láser perforante", "shuriken": "Shurikens",
 }
+
+
+var PASIVOS: Dictionary = {
+	"danio": {"nombre": "Anillo de poder", "desc": "+10% de daño por nivel"},
+	"cadencia": {"nombre": "Reloj de arena", "desc": "Atacas 6% más seguido por nivel"},
+	"velocidad": {"nombre": "Botas de viento", "desc": "+8% de velocidad por nivel"},
+	"vida": {"nombre": "Corazón de hierro", "desc": "+15 de vida máxima por nivel"},
+	"alcance": {"nombre": "Pergamino de área", "desc": "+20% de alcance y área por nivel"},
+	"iman": {"nombre": "Imán de gemas", "desc": "+25% de rango de recolección por nivel"},
+	"sangre": {"nombre": "Colmillo de vampiro", "desc": "Curas 2% del daño que causas, por nivel"},
+}
+
+var DESCRIPCION_ARMA: Dictionary = {
+	"espada": "Tajo en arco frontal",
+	"magia": "Orbe que persigue enemigos",
+	"garras": "Zarpazos rápidos de corto alcance",
+	"hueso": "Boomerang que golpea al ir y al volver",
+	"laser": "Rayo que atraviesa a todos los enemigos",
+	"shuriken": "Abanico de shurikens",
+}

@@ -5,6 +5,10 @@ signal xp_cambiada(xp_actual: int, xp_necesaria: int, nivel: int)
 signal subio_nivel(nivel: int)
 signal murio
 
+const MAX_ARMAS := 6
+const MAX_PASIVOS := 6
+const MAX_NIVEL_PASIVO := 5
+
 @export var velocidad: float = 200.0
 @export var vida_max: int = 100
 @export var tiempo_invulnerable: float = 0.5
@@ -24,6 +28,7 @@ var bonus_danio: float = 0.0
 var mult_alcance: float = 1.0
 var mult_enfriamiento: float = 1.0
 var prob_critico: float = 0.0
+var robo_sangre: float = 0.0
 
 # Rasgos de los personajes
 var reduccion_danio: float = 0.0
@@ -31,7 +36,12 @@ var revive_disponible: bool = false
 var bono_por_mejora: float = 0.0
 var mejoras_tomadas: int = 0
 
+# Inventario: id -> nodo del arma / id -> nivel del pasivo
+var armas: Dictionary = {}
+var pasivos: Dictionary = {}
+
 var _color_base: Color = Color.WHITE
+var _sangre_acum: float = 0.0
 
 
 func _ready() -> void:
@@ -73,11 +83,12 @@ func _configurar_personaje() -> void:
 
 func equipar_arma(id: String) -> void:
 	var ruta: String = Juego.ARMAS.get(id, "")
-	if ruta == "":
+	if ruta == "" or armas.has(id):
 		return
-	var arma: Node = load(ruta).new()
+	var arma: ArmaBase = load(ruta).new()
 	arma.name = "Arma_" + id
 	add_child(arma)
+	armas[id] = arma
 
 
 func _physics_process(_delta: float) -> void:
@@ -118,23 +129,77 @@ func es_critico() -> bool:
 	return randf() < prob_critico
 
 
-func aplicar_mejora(id: String) -> void:
+# Opciones que puede ofrecer el menú al subir de nivel
+func opciones_mejora() -> Array:
+	var lista: Array = []
+
+	# Mejorar armas que ya tienes (hasta nivel 8)
+	for id in armas:
+		var a: ArmaBase = armas[id]
+		if a.nivel < ArmaBase.MAX_NIVEL:
+			lista.append({
+				"tipo": "arma_mejora", "id": id,
+				"titulo": "Mejorar %s" % Juego.NOMBRES_ARMA[id],
+				"desc": "Nivel %d → %d\n%s" % [a.nivel, a.nivel + 1, ArmaBase.descripcion_nivel(a.nivel + 1)]})
+
+	# Armas nuevas (de cualquier personaje) si hay espacio
+	if armas.size() < MAX_ARMAS:
+		for id in Juego.ARMAS:
+			if not armas.has(id):
+				lista.append({
+					"tipo": "arma_nueva", "id": id,
+					"titulo": "Nueva arma: %s" % Juego.NOMBRES_ARMA[id],
+					"desc": Juego.DESCRIPCION_ARMA[id]})
+
+	# Ítems pasivos (hasta nivel 5, máximo 6 distintos)
+	for id in Juego.PASIVOS:
+		var n: int = pasivos.get(id, 0)
+		if n >= MAX_NIVEL_PASIVO:
+			continue
+		if n == 0 and pasivos.size() >= MAX_PASIVOS:
+			continue
+		lista.append({
+			"tipo": "pasivo", "id": id,
+			"titulo": "%s (nivel %d)" % [Juego.PASIVOS[id]["nombre"], n + 1],
+			"desc": Juego.PASIVOS[id]["desc"]})
+
+	if lista.is_empty():
+		lista.append({"tipo": "curar", "id": "", "titulo": "Recuperación", "desc": "Recuperas 30 de vida"})
+	return lista
+
+
+func aplicar_opcion(op: Dictionary) -> void:
 	mejoras_tomadas += 1
+	match op["tipo"]:
+		"arma_nueva":
+			equipar_arma(op["id"])
+		"arma_mejora":
+			armas[op["id"]].subir_nivel()
+		"pasivo":
+			_subir_pasivo(op["id"])
+		"curar":
+			curar(30)
+
+
+func _subir_pasivo(id: String) -> void:
+	pasivos[id] = pasivos.get(id, 0) + 1
 	match id:
 		"danio":
-			bonus_danio += 0.2
+			bonus_danio += 0.1
 		"cadencia":
-			mult_enfriamiento *= 0.88
+			mult_enfriamiento *= 0.94
 		"velocidad":
-			velocidad *= 1.1
+			velocidad *= 1.08
 		"vida":
-			vida_max += 20
-			vida += 20
+			vida_max += 15
+			vida += 15
 			vida_cambiada.emit(vida, vida_max)
 		"alcance":
-			mult_alcance = minf(mult_alcance + 0.25, 2.5)
+			mult_alcance += 0.2
 		"iman":
-			rango_recoleccion *= 1.4
+			rango_recoleccion *= 1.25
+		"sangre":
+			robo_sangre += 0.02
 
 
 func curar(cantidad: int) -> void:
@@ -142,6 +207,17 @@ func curar(cantidad: int) -> void:
 		return
 	vida = mini(vida + cantidad, vida_max)
 	vida_cambiada.emit(vida, vida_max)
+
+
+# Robo de sangre: acumula un porcentaje del daño causado
+func al_hacer_danio(cantidad: float) -> void:
+	if robo_sangre <= 0.0:
+		return
+	_sangre_acum += cantidad * robo_sangre
+	if _sangre_acum >= 1.0:
+		var entero := int(_sangre_acum)
+		_sangre_acum -= entero
+		curar(entero)
 
 
 func al_matar_enemigo() -> void:

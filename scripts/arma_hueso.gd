@@ -8,11 +8,15 @@ func _init() -> void:
 
 
 func atacar() -> void:
-	var p := ProyectilHueso.new()
-	p.danio = danio_final()
-	p.escala = escala_area()
-	p.distancia_max = alcance_final()
-	p.dueno = get_parent()
-	p.direccion = direccion_objetivo()
-	get_tree().current_scene.add_child(p)
-	p.global_position = global_position
+	var n := 1 + cantidad_extra
+	var base := direccion_objetivo()
+	for i in n:
+		var t := 0.0 if n == 1 else float(i) / float(n - 1) - 0.5
+		var p := ProyectilHueso.new()
+		p.danio = danio_final()
+		p.escala = escala_area()
+		p.distancia_max = alcance_final()
+		p.dueno = get_parent()
+		p.direccion = base.rotated(deg_to_rad(40.0) * t)
+		get_tree().current_scene.add_child(p)
+		p.global_position = global_position

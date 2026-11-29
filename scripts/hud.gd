@@ -1,19 +1,11 @@
 extends CanvasLayer
 
-const MEJORAS := [
-	{"id": "danio", "nombre": "Más daño", "desc": "+20% de daño"},
-	{"id": "cadencia", "nombre": "Ataque rápido", "desc": "Atacas 12% más seguido"},
-	{"id": "velocidad", "nombre": "Botas veloces", "desc": "+10% de velocidad"},
-	{"id": "vida", "nombre": "Corazón fuerte", "desc": "+20 de vida máxima"},
-	{"id": "alcance", "nombre": "Mayor alcance", "desc": "+15% de alcance"},
-	{"id": "iman", "nombre": "Imán de gemas", "desc": "+40% de rango de recolección"},
-]
-
 var jugador: Node2D
 var barra: ProgressBar
 var texto: Label
 var barra_xp: ProgressBar
 var texto_nivel: Label
+var texto_inventario: Label
 var panel_derrota: ColorRect
 var panel_mejoras: ColorRect
 var caja_botones: HBoxContainer
@@ -25,6 +17,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_crear_barra_vida()
 	_crear_barra_xp()
+	_crear_inventario()
 	_crear_menu_mejoras()
 	_crear_pantalla_derrota()
 
@@ -38,6 +31,7 @@ func _ready() -> void:
 	jugador.murio.connect(_on_murio)
 	_on_vida_cambiada(jugador.vida, jugador.vida_max)
 	_on_xp_cambiada(jugador.xp, jugador.xp_necesaria, jugador.nivel)
+	_actualizar_inventario()
 
 
 func _caja(color: Color) -> StyleBoxFlat:
@@ -76,6 +70,14 @@ func _crear_barra_xp() -> void:
 	texto_nivel = Label.new()
 	texto_nivel.position = Vector2(20, 72)
 	add_child(texto_nivel)
+
+
+func _crear_inventario() -> void:
+	texto_inventario = Label.new()
+	texto_inventario.position = Vector2(20, 104)
+	texto_inventario.add_theme_font_size_override("font_size", 14)
+	texto_inventario.modulate = Color(1, 1, 1, 0.85)
+	add_child(texto_inventario)
 
 
 func _crear_menu_mejoras() -> void:
@@ -130,37 +132,51 @@ func _crear_pantalla_derrota() -> void:
 	boton.custom_minimum_size = Vector2(200, 50)
 	boton.pressed.connect(_on_reintentar)
 	caja.add_child(boton)
+
 	var boton2 := Button.new()
 	boton2.text = "Cambiar de personaje"
 	boton2.custom_minimum_size = Vector2(200, 50)
 	boton2.pressed.connect(_on_cambiar_personaje)
 	caja.add_child(boton2)
 
+
 func _mostrar_menu() -> void:
 	for b in caja_botones.get_children():
 		b.queue_free()
 
-	var opciones := MEJORAS.duplicate()
+	var opciones: Array = jugador.opciones_mejora()
 	opciones.shuffle()
-	for m in opciones.slice(0, 3):
+	for op in opciones.slice(0, 3):
 		var boton := Button.new()
-		boton.text = "%s\n\n%s" % [m["nombre"], m["desc"]]
-		boton.custom_minimum_size = Vector2(240, 130)
-		boton.pressed.connect(_elegir.bind(m["id"]))
+		boton.text = "%s\n\n%s" % [op["titulo"], op["desc"]]
+		boton.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		boton.custom_minimum_size = Vector2(260, 160)
+		boton.pressed.connect(_elegir.bind(op))
 		caja_botones.add_child(boton)
 
 	panel_mejoras.visible = true
 	get_tree().paused = true
 
 
-func _elegir(id: String) -> void:
-	jugador.aplicar_mejora(id)
+func _elegir(op: Dictionary) -> void:
+	jugador.aplicar_opcion(op)
+	_actualizar_inventario()
 	pendientes -= 1
 	if pendientes > 0:
 		_mostrar_menu()
 	else:
 		panel_mejoras.visible = false
 		get_tree().paused = false
+
+
+func _actualizar_inventario() -> void:
+	var lineas := PackedStringArray()
+	for id in jugador.armas:
+		var a: ArmaBase = jugador.armas[id]
+		lineas.append("%s  Nv %d" % [Juego.NOMBRES_ARMA[id], a.nivel])
+	for id in jugador.pasivos:
+		lineas.append("%s  Nv %d" % [Juego.PASIVOS[id]["nombre"], jugador.pasivos[id]])
+	texto_inventario.text = "\n".join(lineas)
 
 
 func _on_vida_cambiada(actual: int, maxima: int) -> void:
@@ -192,6 +208,7 @@ func _on_murio() -> void:
 func _on_reintentar() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
 
 func _on_cambiar_personaje() -> void:
 	get_tree().paused = false
