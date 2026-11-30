@@ -8,6 +8,7 @@ signal murio
 const MAX_ARMAS := 6
 const MAX_PASIVOS := 6
 const MAX_NIVEL_PASIVO := 5
+const DURACION_BENDICION := 30.0
 
 @export var velocidad: float = 200.0
 @export var vida_max: int = 100
@@ -29,6 +30,8 @@ var mult_alcance: float = 1.0
 var mult_enfriamiento: float = 1.0
 var prob_critico: float = 0.0
 var robo_sangre: float = 0.0
+var mult_cofres: float = 1.0
+var mult_xp_bendicion: float = 1.0
 
 # Rasgos de los personajes
 var reduccion_danio: float = 0.0
@@ -39,6 +42,8 @@ var mejoras_tomadas: int = 0
 # Inventario: id -> nodo del arma / id -> nivel del pasivo
 var armas: Dictionary = {}
 var pasivos: Dictionary = {}
+# Bendiciones de las hadas: id -> segundos restantes
+var bendiciones: Dictionary = {}
 
 var _color_base: Color = Color.WHITE
 var _sangre_acum: float = 0.0
@@ -91,6 +96,13 @@ func equipar_arma(id: String) -> void:
 	armas[id] = arma
 
 
+func _process(delta: float) -> void:
+	for id in bendiciones.keys():
+		bendiciones[id] -= delta
+		if bendiciones[id] <= 0.0:
+			_quitar_bendicion(id)
+
+
 func _physics_process(_delta: float) -> void:
 	var direccion := Input.get_vector("izquierda", "derecha", "arriba", "abajo")
 	if direccion == Vector2.ZERO:
@@ -112,7 +124,7 @@ func _calcular_xp(n: int) -> int:
 
 
 func ganar_xp(cantidad: int) -> void:
-	xp += cantidad
+	xp += maxi(roundi(cantidad * mult_xp_bendicion), 1)
 	while xp >= xp_necesaria:
 		xp -= xp_necesaria
 		nivel += 1
@@ -172,14 +184,25 @@ func opciones_mejora() -> Array:
 
 
 func aplicar_opcion(op: Dictionary) -> void:
-	mejoras_tomadas += 1
+	if op["tipo"] != "bendicion":
+		mejoras_tomadas += 1
 	match op["tipo"]:
 		"arma_nueva":
-			equipar_arma(op["id"])
+			if armas.size() < MAX_ARMAS:
+				equipar_arma(op["id"])
 		"arma_mejora":
-			armas[op["id"]].subir_nivel()
+			if armas.has(op["id"]):
+				armas[op["id"]].subir_nivel()
+		"maestria":
+			if armas.has(op["id"]):
+				while armas[op["id"]].nivel < ArmaBase.MAX_NIVEL:
+					armas[op["id"]].subir_nivel()
 		"pasivo":
-			_subir_pasivo(op["id"])
+			var actual: int = pasivos.get(op["id"], 0)
+			if actual < MAX_NIVEL_PASIVO and (actual > 0 or pasivos.size() < MAX_PASIVOS):
+				_subir_pasivo(op["id"])
+		"bendicion":
+			aplicar_bendicion(op["id"])
 		"curar":
 			curar(30)
 
@@ -203,7 +226,84 @@ func _subir_pasivo(id: String) -> void:
 			rango_recoleccion *= 1.25
 		"sangre":
 			robo_sangre += 0.02
+		"suerte":
+			prob_critico += 0.08
+			mult_cofres += 0.25
 
+
+# --- Cofres y hadas ---------------------------------------------------------
+
+# Devuelve las recompensas SIN aplicarlas: el jugador decide si acepta cada una
+func recompensa_cofre(tipo: String) -> Array:
+	var n: int = Juego.COFRES[tipo]["objetos"]
+	var lista: Array = []
+	# El cofre de oro puede ofrecer subir un arma directo a la maestría
+	if tipo == "oro" and randf() < 0.2:
+		var op := _opcion_maestria()
+		if not op.is_empty():
+			lista.append(op)
+			n -= 1
+	lista.append_array(_objetos_distintos(n))
+	return lista
+
+
+func recompensa_hada() -> Array:
+	if randf() < 0.5:
+		return _objetos_distintos(1)
+	var id: String = Juego.BENDICIONES.keys().pick_random()
+	return [{"tipo": "bendicion", "id": id,
+		"titulo": Juego.BENDICIONES[id]["nombre"], "desc": Juego.BENDICIONES[id]["desc"]}]
+
+
+# Objetos al azar, sin repetir
+func _objetos_distintos(n: int) -> Array:
+	var opciones: Array = opciones_mejora()
+	opciones.shuffle()
+	return opciones.slice(0, n)
+
+
+func _opcion_maestria() -> Dictionary:
+	var candidatas: Array = []
+	for id in armas:
+		if armas[id].nivel < ArmaBase.MAX_NIVEL:
+			candidatas.append(id)
+	if candidatas.is_empty():
+		return {}
+	var elegida: String = candidatas.pick_random()
+	return {"tipo": "maestria", "id": elegida,
+		"titulo": "★ Maestría: %s" % Juego.NOMBRES_ARMA[elegida],
+		"desc": "Sube directo al nivel máximo\n" + Juego.MAESTRIA[elegida]}
+
+
+func aplicar_bendicion(id: String) -> void:
+	if id == "verde":
+		curar(vida_max)
+		return
+	if bendiciones.has(id):
+		bendiciones[id] = DURACION_BENDICION
+		return
+	bendiciones[id] = DURACION_BENDICION
+	match id:
+		"roja":
+			bonus_danio += 0.3
+		"azul":
+			mult_enfriamiento *= 0.7
+		"dorada":
+			mult_xp_bendicion = 2.0
+
+
+func _quitar_bendicion(id: String) -> void:
+	bendiciones.erase(id)
+	match id:
+		"roja":
+			bonus_danio -= 0.3
+		"azul":
+			mult_enfriamiento /= 0.7
+		"dorada":
+			mult_xp_bendicion = 1.0
+
+
+# --- Vida -------------------------------------------------------------------
 
 func curar(cantidad: int) -> void:
 	if vida <= 0:

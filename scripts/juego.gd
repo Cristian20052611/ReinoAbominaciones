@@ -34,7 +34,6 @@ var NOMBRES_ARMA: Dictionary = {
 	"hueso": "Hueso boomerang", "laser": "Láser perforante", "shuriken": "Shurikens",
 }
 
-
 var PASIVOS: Dictionary = {
 	"danio": {"nombre": "Anillo de poder", "desc": "+10% de daño por nivel"},
 	"cadencia": {"nombre": "Reloj de arena", "desc": "Atacas 6% más seguido por nivel"},
@@ -43,6 +42,7 @@ var PASIVOS: Dictionary = {
 	"alcance": {"nombre": "Pergamino de área", "desc": "+20% de alcance y área por nivel"},
 	"iman": {"nombre": "Imán de gemas", "desc": "+25% de rango de recolección por nivel"},
 	"sangre": {"nombre": "Colmillo de vampiro", "desc": "Curas 2% del daño que causas, por nivel"},
+	"suerte": {"nombre": "Amuleto del trébol", "desc": "+8% de crítico y +25% de cofres por nivel"},
 }
 
 var DESCRIPCION_ARMA: Dictionary = {
@@ -61,4 +61,37 @@ var MAESTRIA: Dictionary = {
 	"hueso": "Efecto: pasa tres veces",
 	"laser": "Efecto: el rayo rebota una vez",
 	"shuriken": "Efecto: las shurikens atraviesan enemigos",
+}
+
+var COFRES: Dictionary = {
+	"bronce": {"nombre": "Cofre de bronce", "objetos": 1, "color": Color(0.8, 0.5, 0.25)},
+	"plata": {"nombre": "Cofre de plata", "objetos": 2, "color": Color(0.8, 0.85, 0.9)},
+	"oro": {"nombre": "Cofre de oro", "objetos": 3, "color": Color(1.0, 0.85, 0.2)},
+}
+
+var BENDICIONES: Dictionary = {
+	"roja": {"nombre": "Hada roja", "desc": "+30% de daño por 30 s"},
+	"azul": {"nombre": "Hada azul", "desc": "Atacas 30% más rápido por 30 s"},
+	"verde": {"nombre": "Hada verde", "desc": "Curación completa"},
+	"dorada": {"nombre": "Hada dorada", "desc": "Doble experiencia por 30 s"},
+}
+
+var TIPOS: Dictionary = {
+	"goblin": {"nombre": "Goblin", "color": Color(0.45, 0.8, 0.35), "escala": 1.0,
+		"velocidad": 80.0, "vida": 20.0, "danio": 5, "xp": 3},
+	"lobo": {"nombre": "Lobo salvaje", "color": Color(0.7, 0.7, 0.75), "escala": 0.9,
+		"velocidad": 130.0, "vida": 14.0, "danio": 5, "xp": 3},
+	"slime": {"nombre": "Slime", "color": Color(0.4, 0.9, 0.8), "escala": 1.3,
+		"velocidad": 55.0, "vida": 40.0, "danio": 6, "xp": 4},
+	"orco": {"nombre": "Orco", "color": Color(0.5, 0.55, 0.25), "escala": 1.6,
+		"velocidad": 70.0, "vida": 160.0, "danio": 10, "xp": 25, "prob_cofre": 0.08},
+	"troll": {"nombre": "Troll del puente", "color": Color(0.6, 0.45, 0.4), "escala": 2.6,
+		"velocidad": 70.0, "vida": 1500.0, "danio": 18, "xp": 150,
+		"comportamiento": "embestida", "jefe": true, "cofre": "plata"},
+	"ent": {"nombre": "Ent corrupto", "color": Color(0.25, 0.5, 0.2), "escala": 2.8,
+		"velocidad": 45.0, "vida": 2200.0, "danio": 15, "xp": 150,
+		"comportamiento": "aros", "jefe": true, "cofre": "plata"},
+	"rey_goblin": {"nombre": "Rey Goblin", "color": Color(0.9, 0.75, 0.15), "escala": 3.2,
+		"velocidad": 75.0, "vida": 6000.0, "danio": 22, "xp": 500,
+		"comportamiento": "rey", "jefe": true, "cofre": "oro", "final_nivel": true},
 }
